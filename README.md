@@ -99,4 +99,4 @@ python "Nuitka智能打包.pyw"
 
 如果这个工具帮你节省了打包、排错和配置环境的时间，可以扫码赞助支持后续维护。
 
-<img src="https://fish1001.github.io/1/%E6%94%AF%E4%BB%98%E6%96%B9%E5%BC%8F.jpg" alt="赞助二维码" width="280">
+<img src="https://fish1001.github.io/1/%E6%94%AF%E4%BB%98%E6%96%B9%E5%BC%8F.jpg" alt="赞助二维码" width="800" height="518">
