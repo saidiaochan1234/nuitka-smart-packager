@@ -1,8 +1,23 @@
 # Nuitka 智能打包
 
-Nuitka 智能打包是一个 Windows 图形化打包助手，用来把 Python 脚本打包成独立的 `.exe` 程序。它把环境准备、依赖分析、Nuitka 参数生成、离线资源复用和进度日志集中到一个 PyQt5 界面里，适合不想手写复杂命令的桌面工具作者。
+**把 Python 脚本拖进去，让它自己找环境、补依赖、配 Nuitka、追隐藏导入，最后交付一个能发给别人用的 `.exe`。**
+
+Nuitka 智能打包是一个 Windows 图形化打包助手。它不是简单地把 Nuitka 命令包一层界面，而是把打包过程中最容易卡住的环节串成自动流程：先找 Python，没有就尝试用本地安装包部署；再扫描源码和项目配置，识别该装哪些包、该启用哪些 Nuitka 插件；遇到弱网时优先用离线 wheel 和本地工具包；最后生成 Nuitka `--standalone --onefile` 构建命令，并用可视化日志告诉你每一步发生了什么。
+
+黄金钩子：**不用先学一堆 Nuitka 参数，也不用反复猜缺哪个依赖。你负责选择脚本，它负责把环境、依赖、镜像、插件、图标、压缩和隐藏导入尽量自动处理好。**
 
 ![运行界面](运行界面.png)
+
+## 智能在哪里
+
+- 智能找环境：优先使用可用的系统 Python；找不到时，从 `plugins` 目录里的 Python 安装包尝试自动部署。
+- 智能备工具：自动准备本地 Nuitka、MinGW、CCache、UPX，能复用离线资源就不强依赖临时下载。
+- 智能识依赖：用 AST 分析 `import`，可选递归扫描项目文件，同时读取 `requirements.txt` 和 `pyproject.toml`。
+- 智能转包名：把常见导入名映射成真实 pip 包名，例如 `PIL -> Pillow`、`cv2 -> opencv-python`、`win32api -> pywin32`。
+- 智能补隐藏项：深度探测模式会短暂试运行目标脚本，收集运行期加载的第三方模块，用来补齐静态扫描漏掉的依赖。
+- 智能选安装源：优先查找 `plugins/offline_pkgs` 本地 wheel；缺失时测速并尝试镜像源安装。
+- 智能配命令：根据 GUI 框架、UPX、LTO、Anti-Bloat、隐藏控制台、图标、附加文件等选项生成 Nuitka 命令。
+- 智能报问题：编译失败后会识别常见错误，给出更接近人话的处理提示，而不是只留下长日志。
 
 ## 适合谁
 
@@ -13,15 +28,12 @@ Nuitka 智能打包是一个 Windows 图形化打包助手，用来把 Python �
 
 ## 核心能力
 
-- 自动检测系统 Python；未找到可用 Python 时，可从 `plugins` 目录里的本地安装包部署。
-- 自动准备本地 Nuitka、MinGW、CCache、UPX 等构建工具，并优先复用本地资源。
-- 通过 AST 扫描主脚本依赖，可选递归扫描项目文件，并解析 `requirements.txt` 与 `pyproject.toml`。
-- 内置常见模块到 pip 包名的映射，例如 `PIL -> Pillow`、`cv2 -> opencv-python`、`win32api -> pywin32`。
-- 优先从 `plugins/offline_pkgs` 安装本地 wheel，缺失时测速并尝试阿里源、中科大源等镜像。
-- 自动生成 Nuitka `--standalone --onefile` 构建命令，支持隐藏控制台、LTO、UPX、Anti-Bloat、手动包含/排除模块、附加文件和程序图标。
-- 深度探测模式会短暂试运行脚本，收集运行期加载的第三方模块，并尝试补齐隐藏依赖。
-- 对 PyQt5 Widgets 项目提供可选 Qt 瘦身检查，减少无用 Qt 组件进入打包结果。
-- 支持编译缓存复用、磁盘空间预检查、编译进度估算和常见错误的人话提示。
+- 一键式图形界面：脚本、图标、附加资源、导入模块、排除模块和打包开关都集中在一个窗口里。
+- Nuitka 自动构建：默认生成 `--standalone --onefile`，并根据项目情况追加必要参数。
+- 离线优先：内置 Python、Nuitka、MinGW、UPX、wheel 包等资源时，优先走本地路径。
+- 依赖闭环：静态扫描、配置解析、手动映射、深度探测和错误补救一起处理依赖问题。
+- 体积优化：支持 UPX、Anti-Bloat、LTO、字节码优化和 PyQt5 Widgets 瘦身检查。
+- 可视化反馈：提供打包日志、进度条、编译时间估算、取消打包和常见错误诊断。
 
 ## 下载方式
 
@@ -82,3 +94,9 @@ python "Nuitka智能打包.pyw"
 - Qt 瘦身仅适用于纯 PyQt5 Widgets 程序；如果项目使用 QtNetwork、QtSvg、QtMultimedia、QML 等能力，请不要启用。
 - 深度探测会短暂运行目标脚本，请不要在探测窗口出现时操作目标程序。
 - 本仓库暂未声明开源许可证，使用和分发前请先确认授权范围。
+
+## 开源赞助
+
+如果这个工具帮你节省了打包、排错和配置环境的时间，可以扫码赞助支持后续维护。
+
+<img src="https://fish1001.github.io/1/%E6%94%AF%E4%BB%98%E6%96%B9%E5%BC%8F.jpg" alt="赞助二维码" width="280">
